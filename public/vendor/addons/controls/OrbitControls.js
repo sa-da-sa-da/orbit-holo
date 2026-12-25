@@ -494,7 +494,10 @@ class OrbitControls extends EventDispatcher {
 
 		function getZoomScale( delta ) {
 
-			const normalized_delta = Math.abs( delta ) / ( 100 * ( window.devicePixelRatio | 0 ) );
+			// 修复：原版用 ( window.devicePixelRatio | 0 )，当页面缩放 < 100% 时 dpr ∈ (0,1)，| 0 得 0 → 除以 0 → Infinity，
+			// 滚一格就会从最大距离直接跳到最小距离（缩放「一下子非常大/非常小」）。这里夹到 ≥1，dpr≥1 时行为与原版完全一致。
+			const dpr = Math.max( 1, window.devicePixelRatio | 0 );
+			const normalized_delta = Math.abs( delta ) / ( 100 * dpr );
 			return Math.pow( 0.95, scope.zoomSpeed * normalized_delta );
 
 		}
